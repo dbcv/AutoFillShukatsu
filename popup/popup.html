@@ -3,30 +3,431 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MyPageFill2</title>
+  <title>MyPageFill</title>
   <link rel="stylesheet" href="popup.css">
 </head>
 <body>
   <div class="popup-container">
+    <!-- Header -->
     <header class="header">
-      <div class="logo-icon">⚡</div>
-      <h1>MyPageFill2</h1>
+      <div class="header-top">
+        <div class="logo-area">
+          <span class="mdn-logo-text"><span class="brand-m">m</span><span class="brand-line">/</span>fill<span class="brand-cursor">_</span></span>
+          <span class="badge-ver">v1.0</span>
+        </div>
+        <div class="header-right">
+          <span class="doc-badge">就活 AutoFill</span>
+        </div>
+      </div>
+      <nav class="nav-tabs">
+        <button id="tabActionBtn" class="nav-tab active" data-tab="actionTab">
+          <span class="tab-icon">⚡</span> 実行
+        </button>
+        <button id="tabProfileBtn" class="nav-tab" data-tab="profileTab">
+          <span class="tab-icon">👤</span> プロフィール設定
+        </button>
+      </nav>
     </header>
-    
-    <main class="content">
-      <p class="status-text">Chrome拡張機能の準備が完了しました。</p>
-      
-      <div class="action-card">
-        <button id="actionBtn" class="primary-btn">実行する</button>
-        <span id="resultMsg" class="result-message"></span>
+
+    <!-- Tab 1: AutoFill Action -->
+    <main id="actionTab" class="tab-pane active">
+      <div class="content-container">
+        <div class="breadcrumb">
+          <span>拡張機能</span> <span>/</span> <span class="bc-current">自動入力</span>
+        </div>
+
+        <h2 class="page-headline">フォーム自動入力</h2>
+        
+        <div class="site-status-panel">
+          <div class="status-indicator-dot"></div>
+          <div class="status-info">
+            <span class="status-label">検知ステータス</span>
+            <div id="detectedSiteName" class="site-code-badge">確認中...</div>
+          </div>
+        </div>
+        
+        <p class="section-description">
+          開いている就活登録ページの入力フォームへ、保存済みの共通プロフィールデータを1クリックで一括入力します。
+        </p>
+
+        <button id="autofillBtn" class="primary-btn">
+          <svg class="btn-svg" viewBox="0 0 20 20" fill="currentColor" width="16" height="16">
+            <path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd" />
+          </svg>
+          <span>このページに自動入力する</span>
+        </button>
+
+        <div id="actionStatus" class="status-box hidden"></div>
+
+        <div class="quick-tips-box">
+          <div class="tips-title">💡 対応システム</div>
+          <div class="tips-tags">
+            <span class="code-tag">i-webs</span>
+            <span class="code-tag">SONAR ATS</span>
+            <span class="code-tag">マイナビ系</span>
+            <span class="code-tag">リクナビ系</span>
+          </div>
+        </div>
       </div>
     </main>
 
+    <!-- Tab 2: Profile Settings -->
+    <main id="profileTab" class="tab-pane">
+      <form id="profileForm" class="profile-form">
+        <div class="breadcrumb">
+          <span>設定</span> <span>/</span> <span class="bc-current">登録プロフィール</span>
+        </div>
+
+        <!-- バックアップ・引き継ぎ -->
+        <section class="form-section portability-section">
+          <div class="section-header">
+            <h3 class="section-title">データの引き継ぎ</h3>
+            <span class="section-pill">JSON v1</span>
+          </div>
+          <p class="portability-desc">
+            保存済みのプロフィールを JSON ファイルとして書き出し・読み込みできます。
+          </p>
+          <div class="portability-actions">
+            <button type="button" id="exportProfileBtn" class="secondary-btn">
+              <span>エクスポート (.json)</span>
+            </button>
+            <button type="button" id="importProfileBtn" class="secondary-btn">
+              <span>インポート (.json)</span>
+            </button>
+          </div>
+          <input type="file" id="importFileInput" accept=".json,application/json" class="hidden">
+
+          <div id="importConfirmBox" class="import-confirm-box hidden" role="alertdialog" aria-labelledby="importConfirmTitle">
+            <div id="importConfirmTitle" class="import-confirm-title">現在のプロフィールを上書きしますか？</div>
+            <div id="importConfirmMeta" class="import-confirm-meta"></div>
+            <div class="import-confirm-actions">
+              <button type="button" id="confirmImportBtn" class="danger-btn">上書きしてインポート</button>
+              <button type="button" id="cancelImportBtn" class="secondary-btn">キャンセル</button>
+            </div>
+          </div>
+
+          <div id="portabilityStatus" class="status-box hidden"></div>
+        </section>
+
+        <!-- 基本情報 -->
+        <section class="form-section">
+          <div class="section-header">
+            <h3 class="section-title">基本情報</h3>
+            <span class="section-pill">Personal</span>
+          </div>
+          <div class="form-row two-cols">
+            <div class="form-group">
+              <label for="p_lastName">氏名（姓） <span class="req">*</span></label>
+              <input type="text" id="p_lastName" placeholder="山田" required>
+            </div>
+            <div class="form-group">
+              <label for="p_firstName">氏名（名） <span class="req">*</span></label>
+              <input type="text" id="p_firstName" placeholder="太郎" required>
+            </div>
+          </div>
+          <div class="form-row two-cols">
+            <div class="form-group">
+              <label for="p_lastNameKana">フリガナ（セイ） <span class="req">*</span></label>
+              <input type="text" id="p_lastNameKana" placeholder="ヤマダ" required>
+            </div>
+            <div class="form-group">
+              <label for="p_firstNameKana">フリガナ（メイ） <span class="req">*</span></label>
+              <input type="text" id="p_firstNameKana" placeholder="タロウ" required>
+            </div>
+          </div>
+          <div class="form-row two-cols">
+            <div class="form-group">
+              <label for="p_gender">性別</label>
+              <select id="p_gender">
+                <option value="">未選択</option>
+                <option value="male">男性</option>
+                <option value="female">女性</option>
+                <option value="other">その他</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>生年月日</label>
+              <div class="birth-date-inputs">
+                <input type="text" id="p_birthYear" placeholder="2004" maxlength="4"><span class="unit">年</span>
+                <input type="text" id="p_birthMonth" placeholder="04" maxlength="2"><span class="unit">月</span>
+                <input type="text" id="p_birthDay" placeholder="01" maxlength="2"><span class="unit">日</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 現住所 -->
+        <section class="form-section">
+          <div class="section-header">
+            <h3 class="section-title">現住所</h3>
+            <span class="section-pill">Address</span>
+          </div>
+          <div class="form-row two-cols">
+            <div class="form-group">
+              <label>郵便番号</label>
+              <div class="postal-inputs">
+                <input type="text" id="p_postalCode1" placeholder="100" maxlength="3">
+                <span class="hyphen">-</span>
+                <input type="text" id="p_postalCode2" placeholder="0001" maxlength="4">
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="p_prefecture">都道府県</label>
+              <select id="p_prefecture">
+                <option value="">選択してください</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="p_cityAndStreet">市区町村・番地</label>
+            <input type="text" id="p_cityAndStreet" placeholder="千代田区千代田1-1">
+          </div>
+          <div class="form-group">
+            <label for="p_building">建物名・部屋番号</label>
+            <input type="text" id="p_building" placeholder="千代田ビル 201">
+          </div>
+        </section>
+
+        <!-- 連絡先 -->
+        <section class="form-section">
+          <div class="section-header">
+            <h3 class="section-title">連絡先</h3>
+            <span class="section-pill">Contact</span>
+          </div>
+          <div class="form-group">
+            <label for="p_email">E-mail アドレス (PC) <span class="req">*</span></label>
+            <input type="email" id="p_email" placeholder="example@university.ac.jp" required>
+          </div>
+          <div class="form-group">
+            <label>携帯電話番号</label>
+            <div class="phone-inputs">
+              <input type="text" id="p_mobile1" placeholder="090" maxlength="4">
+              <span class="hyphen">-</span>
+              <input type="text" id="p_mobile2" placeholder="1234" maxlength="4">
+              <span class="hyphen">-</span>
+              <input type="text" id="p_mobile3" placeholder="5678" maxlength="4">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>固定電話番号（任意）</label>
+            <div class="phone-inputs">
+              <input type="text" id="p_phone1" placeholder="03" maxlength="4">
+              <span class="hyphen">-</span>
+              <input type="text" id="p_phone2" placeholder="1234" maxlength="4">
+              <span class="hyphen">-</span>
+              <input type="text" id="p_phone3" placeholder="5678" maxlength="4">
+            </div>
+          </div>
+        </section>
+
+        <!-- 学歴・所属 -->
+        <section class="form-section">
+          <div class="section-header">
+            <h3 class="section-title">学歴・所属（共通設定）</h3>
+            <span class="section-pill">Education</span>
+          </div>
+          <div class="form-row two-cols">
+            <div class="form-group">
+              <label for="p_schoolType">学校種別</label>
+              <select id="p_schoolType">
+                <option value="university">大学</option>
+                <option value="graduate">大学院 (修士)</option>
+                <option value="doctor">大学院 (博士)</option>
+                <option value="junior_college">短期大学</option>
+                <option value="vocational">専門学校</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="p_bunri">文理区分</label>
+              <select id="p_bunri">
+                <option value="bun">文系</option>
+                <option value="ri">理系</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row two-cols">
+            <div class="form-group" style="flex: 2;">
+              <label for="p_schoolName">大学・学校名（共通）</label>
+              <input type="text" id="p_schoolName" placeholder="東京大学">
+            </div>
+            <div class="form-group" style="flex: 1;">
+              <label for="p_schoolInitial">頭文字</label>
+              <input type="text" id="p_schoolInitial" placeholder="ト" maxlength="2">
+            </div>
+          </div>
+          <div class="form-row two-cols">
+            <div class="form-group">
+              <label for="p_facultyName">学部・研究科</label>
+              <input type="text" id="p_facultyName" placeholder="経済学部">
+            </div>
+            <div class="form-group">
+              <label for="p_departmentName">学科・専攻</label>
+              <input type="text" id="p_departmentName" placeholder="経済学科">
+            </div>
+          </div>
+          <div class="form-row two-cols">
+            <div class="form-group">
+              <label>卒業（修了）予定年月</label>
+              <div class="grad-date-inputs">
+                <input type="text" id="p_graduationYear" placeholder="2028" maxlength="4"><span class="unit">年</span>
+                <input type="text" id="p_graduationMonth" placeholder="03" maxlength="2"><span class="unit">月</span>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="p_graduationStatus">卒業区分</label>
+              <select id="p_graduationStatus">
+                <option value="expected">卒業見込み</option>
+                <option value="graduated">既卒</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- i-webs 専用設定 (任意) -->
+          <div class="adapter-subcard">
+            <div class="adapter-subcard-header">
+              <span class="badge-adapter">i-webs</span>
+              <span class="adapter-subcard-title">i-webs 用個別設定（空欄時は共通設定を使用）</span>
+            </div>
+            <div class="form-row two-cols">
+              <div class="form-group" style="flex: 2;">
+                <label for="p_iwebs_schoolName">i-webs 学校名</label>
+                <input type="text" id="p_iwebs_schoolName" placeholder="北海道教育大学（院生も大学名）">
+              </div>
+              <div class="form-group" style="flex: 1;">
+                <label for="p_iwebs_schoolInitial">頭文字</label>
+                <input type="text" id="p_iwebs_schoolInitial" placeholder="ホ" maxlength="2">
+              </div>
+            </div>
+            <div class="form-row two-cols">
+              <div class="form-group">
+                <label for="p_iwebs_facultyName">i-webs 学部・研究科</label>
+                <input type="text" id="p_iwebs_facultyName" placeholder="教育学研究科">
+              </div>
+              <div class="form-group">
+                <label for="p_iwebs_departmentName">i-webs 学科・専攻</label>
+                <input type="text" id="p_iwebs_departmentName" placeholder="学校教育専攻">
+              </div>
+            </div>
+          </div>
+
+          <!-- SONAR ATS 専用設定 (任意) -->
+          <div class="adapter-subcard">
+            <div class="adapter-subcard-header">
+              <span class="badge-adapter">SONAR</span>
+              <span class="adapter-subcard-title">SONAR ATS 用個別設定（空欄時は共通設定を使用）</span>
+            </div>
+            <div class="form-row two-cols">
+              <div class="form-group">
+                <label for="p_sonar_schoolTypeCategory">学校の種類</label>
+                <select id="p_sonar_schoolTypeCategory">
+                  <option value="1">国立大学</option>
+                  <option value="2">公立大学</option>
+                  <option value="3">私立大学</option>
+                  <option value="4">国立大学院</option>
+                  <option value="5">公立大学院</option>
+                  <option value="6">私立大学院</option>
+                  <option value="7">国立短大</option>
+                  <option value="8">公立短大</option>
+                  <option value="9">私立短大</option>
+                  <option value="10">高等専門学校</option>
+                  <option value="11">専門学校</option>
+                  <option value="12">海外大学</option>
+                  <option value="0">その他</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="p_sonar_schoolName">SONAR 学校名</label>
+                <input type="text" id="p_sonar_schoolName" placeholder="北海道教育大学大学院">
+              </div>
+            </div>
+            <div class="form-row two-cols">
+              <div class="form-group">
+                <label for="p_sonar_schoolInitial">頭文字</label>
+                <input type="text" id="p_sonar_schoolInitial" placeholder="ホ" maxlength="2">
+              </div>
+              <div class="form-group">
+                <label for="p_sonar_facultyName">SONAR 学部</label>
+                <input type="text" id="p_sonar_facultyName" placeholder="教育学部">
+              </div>
+            </div>
+            <div class="form-row two-cols">
+              <div class="form-group">
+                <label for="p_sonar_departmentName">SONAR 学科</label>
+                <input type="text" id="p_sonar_departmentName" placeholder="学校教育教員養成課程">
+              </div>
+              <div class="form-group">
+                <label for="p_sonar_keitoName">系統区分</label>
+                <input type="text" id="p_sonar_keitoName" placeholder="教育/教員養成">
+              </div>
+            </div>
+          </div>
+
+          <!-- 大学院生向け出身大学情報 -->
+          <div id="undergradFields" class="undergrad-section hidden">
+            <div class="section-header">
+              <h4 class="sub-section-title">出身大学（大学院生のみ）</h4>
+              <span class="section-pill warning">Undergraduate</span>
+            </div>
+            <div class="form-row two-cols">
+              <div class="form-group" style="flex: 2;">
+                <label for="p_ug_schoolName">出身大学名</label>
+                <input type="text" id="p_ug_schoolName" placeholder="東京大学">
+              </div>
+              <div class="form-group" style="flex: 1;">
+                <label for="p_ug_schoolInitial">頭文字</label>
+                <input type="text" id="p_ug_schoolInitial" placeholder="ト" maxlength="2">
+              </div>
+            </div>
+            <div class="form-row two-cols">
+              <div class="form-group">
+                <label for="p_ug_facultyName">出身学部</label>
+                <input type="text" id="p_ug_facultyName" placeholder="経済学部">
+              </div>
+              <div class="form-group">
+                <label for="p_ug_departmentName">出身学科</label>
+                <input type="text" id="p_ug_departmentName" placeholder="経済学科">
+              </div>
+            </div>
+            <div class="form-row two-cols">
+              <div class="form-group">
+                <label>出身大学 入学年月</label>
+                <div class="grad-date-inputs">
+                  <input type="text" id="p_ug_entranceYear" placeholder="2020" maxlength="4"><span class="unit">年</span>
+                  <input type="text" id="p_ug_entranceMonth" placeholder="04" maxlength="2"><span class="unit">月</span>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>出身大学 卒業年月</label>
+                <div class="grad-date-inputs">
+                  <input type="text" id="p_ug_graduationYear" placeholder="2024" maxlength="4"><span class="unit">年</span>
+                  <input type="text" id="p_ug_graduationMonth" placeholder="03" maxlength="2"><span class="unit">月</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Save Button / Feedback -->
+        <div class="form-actions">
+          <button type="submit" id="saveProfileBtn" class="primary-btn save-btn">
+            <svg class="btn-svg" viewBox="0 0 20 20" fill="currentColor" width="16" height="16">
+              <path d="M7.707 10.293a1 1 0 10-1.414 1.414l3 3a1 1 0 001.414 0l6-6a1 1 0 00-1.414-1.414L11 12.586l-2.293-2.293z" />
+              <path d="M3 4a2 2 0 012-2h10a2 2 0 012 2v12a2 2 0 01-2 2H5a2 2 0 01-2-2V4z" />
+            </svg>
+            <span>プロフィールを保存</span>
+          </button>
+          <span id="saveStatus" class="save-status"></span>
+        </div>
+      </form>
+    </main>
+
+    <!-- Footer -->
     <footer class="footer">
-      <span>v1.0.0</span>
+      <span class="footer-left">MyPageFill for Chrome</span>
+      <span class="footer-right">MDN Style Edition</span>
     </footer>
   </div>
 
-  <script src="popup.js"></script>
+  <script type="module" src="popup.js"></script>
 </body>
 </html>

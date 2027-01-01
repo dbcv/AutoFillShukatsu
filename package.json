@@ -1,0 +1,27 @@
+{
+  "name": "mypagefill2",
+  "version": "1.0.0",
+  "description": "Chrome 拡張機能のブランクプロジェクト",
+  "main": "index.js",
+  "scripts": {
+    "pack": "node scripts/pack.js",
+    "build:crx": "node scripts/pack.js",
+    "test": "node tests/iwebs.test.js && node tests/iwebs_wizard.test.js && node tests/iwebs_graduate_wizard.test.js && node tests/sonar.test.js && node tests/sonar_wizard.test.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dbcv/AutoFillShukatsu.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/dbcv/AutoFillShukatsu/issues"
+  },
+  "homepage": "https://github.com/dbcv/AutoFillShukatsu#readme",
+  "devDependencies": {
+    "crx3": "^2.0.0",
+    "playwright": "^1.62.1"
+  }
+}

@@ -31,5 +31,14 @@
   "permissions": [
     "storage",
     "activeTab"
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "common/*",
+        "adapters/*"
+      ],
+      "matches": ["<all_urls>"]
+    }
   ]
 }

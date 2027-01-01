@@ -1,2 +1,7 @@
-/* Content Script Styles */
-/* Webページにスタイルを適用・注入したい場合にここに記述します */
+/* MDN Web Docs Inspired Autofill Highlight */
+.mypagefill-highlight {
+  outline: 2px solid #0069c2 !important;
+  outline-offset: 1px !important;
+  background-color: rgba(0, 105, 194, 0.08) !important;
+  transition: background-color 0.6s ease, outline 0.6s ease;
+}
